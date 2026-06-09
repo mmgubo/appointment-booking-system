@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Appointment System — UI Prototype</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #ffffff; --bg2: #f5f5f5; --bg3: #ebebeb;
+    --text: #1a1a1a; --text2: #555; --text3: #999;
+    --border: rgba(0,0,0,0.12); --border2: rgba(0,0,0,0.22);
+    --info-bg: #e6f1fb; --info-text: #0c447c; --info-border: #378add;
+    --success-bg: #eaf3de; --success-text: #27500a; --success-border: #639922;
+    --danger-bg: #fcebeb; --danger-text: #791f1f; --danger-border: #e24b4a;
+    --warning-bg: #faeeda; --warning-text: #633806;
+    --radius: 8px; --radius-lg: 12px;
+    --primary: #185FA5;
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg2); color: var(--text); font-size: 14px; line-height: 1.5; min-height: 100vh; padding: 20px; }
+  h1 { font-size: 20px; font-weight: 500; }
+  h2 { font-size: 16px; font-weight: 500; }
+  h3 { font-size: 14px; font-weight: 500; }
+  input, select, textarea { font-family: inherit; font-size: 13px; padding: 7px 10px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg); color: var(--text); outline: none; }
+  input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(24,95,165,0.15); }
+  button { font-family: inherit; cursor: pointer; }
+
+  /* Layout */
+  .container { max-width: 900px; margin: 0 auto; }
+  .app-header { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 0.5px solid var(--border); }
+  .tab-nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+
+  /* Tabs */
+  .stab { font-size: 12px; padding: 5px 12px; border-radius: var(--radius); border: 0.5px solid var(--border); background: transparent; color: var(--text2); cursor: pointer; }
+  .stab.act { background: var(--info-bg); color: var(--info-text); border-color: transparent; font-weight: 500; }
+
+  /* Screens */
+  .mscr { display: none; }
+  .mscr.act { display: block; }
+
+  /* Frame */
+  .frame { border: 0.5px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; position: relative; }
+  .topbar { background: var(--bg); border-bottom: 0.5px solid var(--border); padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; }
+  .topbar-brand { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; }
+  .avatar-blue { background: var(--info-bg); color: var(--info-text); }
+  .avatar-amber { background: var(--warning-bg); color: var(--warning-text); }
+  .body-flex { display: flex; min-height: 480px; }
+
+  /* Sidebar */
+  .snav { width: 170px; min-width: 170px; border-right: 0.5px solid var(--border); padding: 10px 0; background: var(--bg); }
+  .snav-divider { margin: 10px 14px; border-top: 0.5px solid var(--border); }
+  .sni { display: flex; align-items: center; gap: 8px; padding: 7px 14px; font-size: 13px; color: var(--text2); cursor: pointer; text-decoration: none; }
+  .sni:hover:not(.act) { background: var(--bg2); }
+  .sni.act { background: var(--info-bg); color: var(--info-text); font-weight: 500; }
+
+  /* Main content */
+  .mcontent { flex: 1; padding: 18px; background: var(--bg2); }
+
+  /* Cards */
+  .card { background: var(--bg); border-radius: var(--radius-lg); border: 0.5px solid var(--border); padding: 14px; }
+  .card + .card { margin-top: 10px; }
+
+  /* Stat cards */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 9px; margin-bottom: 14px; }
+  .stat-card { background: var(--bg); border-radius: var(--radius); border: 0.5px solid var(--border); padding: 12px; }
+  .stat-label { font-size: 11px; color: var(--text2); margin-bottom: 3px; }
+  .stat-value { font-size: 22px; font-weight: 500; }
+
+  /* Badges */
+  .badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 500; white-space: nowrap; }
+  .b-up { background: var(--info-bg); color: var(--info-text); }
+  .b-done { background: var(--success-bg); color: var(--success-text); }
+  .b-cx { background: var(--danger-bg); color: var(--danger-text); }
+  .b-warn { background: var(--warning-bg); color: var(--warning-text); }
+
+  /* Buttons */
+  .btn-primary { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: var(--radius); border: none; background: var(--primary); color: #fff; font-size: 13px; font-weight: 500; cursor: pointer; }
+  .btn-primary:hover { background: #0f4a87; }
+  .btn-secondary { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: var(--radius); border: 0.5px solid var(--border2); background: transparent; font-size: 13px; cursor: pointer; color: var(--text); }
+  .btn-secondary:hover { background: var(--bg2); }
+  .btn-danger { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: var(--radius); border: none; background: #A32D2D; color: #fff; font-size: 13px; font-weight: 500; cursor: pointer; }
+  .btn-danger:hover { background: #7a2020; }
+  .btn-sm { font-size: 11px; padding: 3px 7px; }
+
+  /* Branch/slot cards */
+  .bcard { padding: 11px; border-radius: var(--radius); border: 0.5px solid var(--border); cursor: pointer; background: var(--bg); }
+  .bcard:hover { border-color: var(--border2); }
+  .bcard.sel { border: 2px solid var(--info-border); }
+  .branch-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .tslot { padding: 5px 0; border-radius: var(--radius); border: 0.5px solid var(--border); font-size: 11px; cursor: pointer; text-align: center; color: var(--text); background: var(--bg); }
+  .tslot:hover:not(.taken):not(.sel) { border-color: var(--info-border); }
+  .tslot.sel { background: var(--info-bg); color: var(--info-text); border-color: var(--info-border); }
+  .tslot.taken { background: var(--bg3); color: var(--text3); cursor: not-allowed; }
+  .slot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+
+  /* Appointment rows */
+  .arow { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 0.5px solid var(--border); }
+  .arow:last-child { border-bottom: none; }
+  .arow-left h3 { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+  .arow-left p { font-size: 12px; color: var(--text2); }
+  .arow-actions { display: flex; align-items: center; gap: 7px; }
+
+  /* Table rows */
+  .trow { display: grid; gap: 8px; padding: 8px 0; border-bottom: 0.5px solid var(--border); align-items: center; }
+  .trow:last-child { border-bottom: none; }
+  .thead { font-size: 10px; color: var(--text3); font-weight: 500; padding: 5px 0; border-bottom: 0.5px solid var(--border); margin-bottom: 3px; }
+  .trow span, .thead span { font-size: inherit; }
+
+  /* Appointments table */
+  .appts-cols { grid-template-columns: 1.8fr 1.1fr 1.3fr 1fr 0.7fr; }
+  /* Branch table */
+  .branch-cols { grid-template-columns: 1.6fr 1.4fr 0.7fr 0.6fr 1fr; }
+  /* Users table */
+  .users-cols { grid-template-columns: 1.5fr 1.8fr 0.8fr 0.6fr; }
+
+  /* Modals */
+  .overlay { display: none; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.45); z-index: 50; align-items: center; justify-content: center; border-radius: var(--radius-lg); }
+  .overlay.open { display: flex; }
+  .modal { background: var(--bg); border-radius: var(--radius-lg); border: 0.5px solid var(--border); padding: 24px; width: 340px; max-width: 90%; }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .modal-icon { width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; }
+  .modal-icon-success { background: var(--success-bg); }
+  .modal-icon-danger { background: var(--danger-bg); }
+  .icon-close { background: none; border: none; cursor: pointer; color: var(--text2); font-size: 18px; line-height: 1; padding: 2px; }
+  .info-box { background: var(--info-bg); border-radius: var(--radius); padding: 10px; margin-bottom: 14px; display: flex; align-items: flex-start; gap: 8px; }
+  .summary-box { background: var(--bg2); border-radius: var(--radius); padding: 10px; margin-bottom: 14px; }
+  .kv-grid { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 12px; }
+  .kv-grid .k { color: var(--text2); }
+  .kv-grid .v { font-weight: 500; }
+  .modal-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+
+  /* Login */
+  .login-wrap { background: var(--bg2); padding: 48px 20px; border-radius: var(--radius-lg); display: flex; justify-content: center; }
+  .login-box { width: 100%; max-width: 340px; }
+  .login-logo { text-align: center; margin-bottom: 20px; }
+  .login-logo-icon { width: 44px; height: 44px; background: var(--info-bg); border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; }
+  .mode-toggle { display: flex; gap: 3px; margin-bottom: 16px; background: var(--bg2); border-radius: var(--radius); padding: 3px; }
+  .mode-btn { flex: 1; padding: 6px; border-radius: var(--radius); border: none; background: transparent; font-size: 12px; cursor: pointer; color: var(--text2); }
+  .mode-btn.act { background: var(--bg); color: var(--text); font-weight: 500; }
+  .form-group { margin-bottom: 12px; }
+  .form-label { font-size: 12px; color: var(--text2); display: block; margin-bottom: 3px; }
+  .form-input { width: 100%; }
+
+  /* Admin views */
+  .adview { flex: 1; padding: 18px; background: var(--bg2); display: none; }
+  .adview.act { display: block; }
+
+  /* Slot config grid */
+  .slot-config { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+
+  /* Notice tag */
+  .admin-tag { font-size: 10px; background: var(--warning-bg); color: var(--warning-text); padding: 2px 7px; border-radius: var(--radius); font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="app-header">
+    <i class="ti ti-calendar-event" style="font-size:24px;color:var(--primary)"></i>
+    <h1>Appointment system — UI prototype</h1>
+  </div>
+
+  <div class="tab-nav">
+    <button type="button" class="stab act" id="tab-login" onclick="sw('login')">Login</button>
+    <button type="button" class="stab" id="tab-dash" onclick="sw('dash')">Dashboard</button>
+    <button type="button" class="stab" id="tab-book" onclick="sw('book')">Book appointment</button>
+    <button type="button" class="stab" id="tab-appts" onclick="sw('appts')">My appointments</button>
+    <button type="button" class="stab" id="tab-admin" onclick="sw('admin')">Admin panel</button>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       LOGIN
+  ══════════════════════════════════════ -->
+  <div id="screen-login" class="mscr act">
+    <div class="login-wrap">
+      <div class="login-box">
+        <div class="login-logo">
+          <div class="login-logo-icon">
+            <i class="ti ti-calendar-event" style="font-size:22px;color:var(--info-text)"></i>
+          </div>
+          <h2 style="font-size:16px;margin-bottom:4px">Appointment system</h2>
+          <p style="font-size:13px;color:var(--text2)">Sign in to your account</p>
+        </div>
+        <div class="card">
+          <div class="mode-toggle">
+            <button type="button" class="mode-btn act" id="mode-si" onclick="setMode('si')">Sign in</button>
+            <button type="button" class="mode-btn" id="mode-reg" onclick="setMode('reg')">Register</button>
+          </div>
+          <div id="field-name" class="form-group" style="display:none">
+            <label class="form-label">Full name</label>
+            <input type="text" class="form-input" placeholder="Mfundo Mgubo">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email address</label>
+            <input type="email" class="form-input" value="mfundo@example.com">
+          </div>
+          <div class="form-group" style="margin-bottom:18px">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-input" value="password">
+          </div>
+          <button type="button" id="submit-btn" onclick="sw('dash')" class="btn-primary" style="width:100%;justify-content:center">Sign in</button>
+          <p style="font-size:12px;color:var(--text2);text-align:center;margin-top:12px">Forgot your password? <a href="#" style="color:var(--info-text)">Reset it</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       DASHBOARD
+  ══════════════════════════════════════ -->
+  <div id="screen-dash" class="mscr">
+    <div class="frame">
+      <div class="topbar">
+        <div class="topbar-brand">
+          <i class="ti ti-calendar-event" style="font-size:18px;color:var(--primary)"></i>
+          Appointment system
+        </div>
+        <div class="topbar-right">
+          <i class="ti ti-bell" style="font-size:16px;color:var(--text2)"></i>
+          <div class="avatar avatar-blue">MM</div>
+        </div>
+      </div>
+      <div class="body-flex">
+        <nav class="snav">
+          <div class="sni act"><i class="ti ti-home"></i>Home</div>
+          <div class="sni" onclick="sw('book')"><i class="ti ti-calendar-plus"></i>Book appointment</div>
+          <div class="sni" onclick="sw('appts')"><i class="ti ti-clipboard-list"></i>My appointments</div>
+          <div class="sni"><i class="ti ti-user"></i>Profile</div>
+          <div class="snav-divider"></div>
+          <div class="sni" onclick="sw('admin')" style="font-size:12px"><i class="ti ti-shield"></i>Admin panel</div>
+        </nav>
+        <main class="mcontent">
+          <h2 style="margin-bottom:4px">Welcome back, Mfundo</h2>
+          <p style="font-size:13px;color:var(--text2);margin-bottom:16px">Here's your appointment overview.</p>
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-label">Upcoming</div><div class="stat-value" style="color:var(--info-text)">3</div></div>
+            <div class="stat-card"><div class="stat-label">Completed</div><div class="stat-value">12</div></div>
+            <div class="stat-card"><div class="stat-label">Branches</div><div class="stat-value">5</div></div>
+          </div>
+          <div class="card" style="margin-bottom:12px">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+              <h3>Next appointment</h3>
+              <span class="badge b-up">Upcoming</span>
+            </div>
+            <div style="display:flex;gap:16px;flex-wrap:wrap">
+              <span style="font-size:12px;color:var(--text2);display:flex;align-items:center;gap:4px"><i class="ti ti-map-pin"></i>Sandton branch</span>
+              <span style="font-size:12px;color:var(--text2);display:flex;align-items:center;gap:4px"><i class="ti ti-calendar"></i>Mon 9 Jun 2026, 10:30</span>
+              <span style="font-size:12px;color:var(--text2);display:flex;align-items:center;gap:4px"><i class="ti ti-clock"></i>30 min</span>
+            </div>
+          </div>
+          <button type="button" onclick="sw('book')" class="btn-primary"><i class="ti ti-plus"></i>Book new appointment</button>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       BOOK APPOINTMENT
+  ══════════════════════════════════════ -->
+  <div id="screen-book" class="mscr">
+    <div class="frame" id="book-frame">
+      <div class="topbar">
+        <div class="topbar-brand"><i class="ti ti-calendar-event" style="font-size:18px;color:var(--primary)"></i>Appointment system</div>
+        <div class="topbar-right"><i class="ti ti-bell" style="font-size:16px;color:var(--text2)"></i><div class="avatar avatar-blue">MM</div></div>
+      </div>
+      <div class="body-flex">
+        <nav class="snav">
+          <div class="sni" onclick="sw('dash')"><i class="ti ti-home"></i>Home</div>
+          <div class="sni act"><i class="ti ti-calendar-plus"></i>Book appointment</div>
+          <div class="sni" onclick="sw('appts')"><i class="ti ti-clipboard-list"></i>My appointments</div>
+          <div class="sni"><i class="ti ti-user"></i>Profile</div>
+        </nav>
+        <main class="mcontent">
+          <h2 style="margin-bottom:16px">Book an appointment</h2>
+
+          <div class="card" style="margin-bottom:10px">
+            <h3 style="margin-bottom:12px">1. Select a branch</h3>
+            <div class="branch-grid">
+              <div class="bcard sel" onclick="selBranch(this)">
+                <div style="display:flex;align-items:center;gap:7px;margin-bottom:4px"><i class="ti ti-building-bank" style="color:var(--info-text)"></i><strong style="font-size:12px;font-weight:500">Sandton branch</strong></div>
+                <p style="font-size:11px;color:var(--text2)">5 Sandton Dr, Johannesburg</p>
+                <p style="font-size:11px;color:var(--success-text);margin-top:3px">4 slots available</p>
+              </div>
+              <div class="bcard" onclick="selBranch(this)">
+                <div style="display:flex;align-items:center;gap:7px;margin-bottom:4px"><i class="ti ti-building-bank" style="color:var(--text2)"></i><strong style="font-size:12px;font-weight:500">Rosebank branch</strong></div>
+                <p style="font-size:11px;color:var(--text2)">12 Oxford Rd, Johannesburg</p>
+                <p style="font-size:11px;color:var(--success-text);margin-top:3px">7 slots available</p>
+              </div>
+              <div class="bcard" onclick="selBranch(this)">
+                <div style="display:flex;align-items:center;gap:7px;margin-bottom:4px"><i class="ti ti-building-bank" style="color:var(--text2)"></i><strong style="font-size:12px;font-weight:500">JHB CBD branch</strong></div>
+                <p style="font-size:11px;color:var(--text2)">1 Commissioner St, JHB</p>
+                <p style="font-size:11px;color:var(--warning-text);margin-top:3px">2 slots available</p>
+              </div>
+              <div class="bcard" onclick="selBranch(this)">
+                <div style="display:flex;align-items:center;gap:7px;margin-bottom:4px"><i class="ti ti-building-bank" style="color:var(--text2)"></i><strong style="font-size:12px;font-weight:500">Cape Town branch</strong></div>
+                <p style="font-size:11px;color:var(--text2)">88 Adderley St, Cape Town</p>
+                <p style="font-size:11px;color:var(--success-text);margin-top:3px">9 slots available</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:10px">
+            <h3 style="margin-bottom:12px">2. Select date &amp; time</h3>
+            <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
+              <div>
+                <label class="form-label">Date</label>
+                <input type="date" value="2026-06-09">
+              </div>
+              <div style="flex:1;min-width:180px">
+                <label class="form-label" style="margin-bottom:6px">Available slots</label>
+                <div class="slot-grid">
+                  <div class="tslot taken">09:00</div>
+                  <div class="tslot taken">09:30</div>
+                  <div class="tslot">10:00</div>
+                  <div class="tslot sel">10:30</div>
+                  <div class="tslot">11:00</div>
+                  <div class="tslot">11:30</div>
+                  <div class="tslot taken">12:00</div>
+                  <div class="tslot taken">12:30</div>
+                  <div class="tslot">14:00</div>
+                  <div class="tslot">14:30</div>
+                  <div class="tslot taken">15:00</div>
+                  <div class="tslot">15:30</div>
+                </div>
+                <p style="font-size:11px;color:var(--text3);margin-top:6px">
+                  <span style="display:inline-block;width:9px;height:9px;background:var(--bg3);border:0.5px solid var(--border2);border-radius:2px;margin-right:4px"></span>Taken &nbsp;
+                  <span style="display:inline-block;width:9px;height:9px;background:var(--info-bg);border-radius:2px;margin-right:4px"></span>Selected
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:14px">
+            <h3 style="margin-bottom:10px">3. Confirm booking</h3>
+            <div class="kv-grid">
+              <span class="k">Branch</span><span class="v">Sandton branch</span>
+              <span class="k">Date</span><span class="v">Mon 9 Jun 2026</span>
+              <span class="k">Time</span><span class="v">10:30 AM</span>
+            </div>
+          </div>
+
+          <button type="button" onclick="openModal('modal-confirm')" class="btn-primary"><i class="ti ti-check"></i>Confirm booking</button>
+        </main>
+      </div>
+
+      <!-- Booking success modal -->
+      <div class="overlay" id="modal-confirm">
+        <div class="modal" style="text-align:center">
+          <div class="modal-icon modal-icon-success">
+            <i class="ti ti-check" style="font-size:26px;color:var(--success-text)"></i>
+          </div>
+          <h2 style="margin-bottom:6px">Booking confirmed!</h2>
+          <p style="font-size:13px;color:var(--text2);margin-bottom:16px">Your appointment has been booked successfully.</p>
+          <div class="summary-box">
+            <div class="kv-grid">
+              <span class="k">Branch</span><span class="v">Sandton branch</span>
+              <span class="k">Date</span><span class="v">Mon 9 Jun 2026</span>
+              <span class="k">Time</span><span class="v">10:30 AM</span>
+              <span class="k">Reference</span><span class="v" style="color:var(--info-text)">#APT-20260609-001</span>
+            </div>
+          </div>
+          <div class="info-box" style="text-align:left">
+            <i class="ti ti-mail" style="font-size:16px;color:var(--info-text);margin-top:1px"></i>
+            <p style="font-size:12px;color:var(--info-text)">A confirmation has been sent to <strong style="font-weight:500">mfundo@example.com</strong> and an SMS to your registered number.</p>
+          </div>
+          <div class="modal-actions">
+            <button type="button" onclick="closeModal('modal-confirm');sw('appts')" class="btn-primary">View my appointments</button>
+            <button type="button" onclick="closeModal('modal-confirm')" class="btn-secondary">Book another</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       MY APPOINTMENTS
+  ══════════════════════════════════════ -->
+  <div id="screen-appts" class="mscr">
+    <div class="frame" id="appts-frame">
+      <div class="topbar">
+        <div class="topbar-brand"><i class="ti ti-calendar-event" style="font-size:18px;color:var(--primary)"></i>Appointment system</div>
+        <div class="topbar-right"><i class="ti ti-bell" style="font-size:16px;color:var(--text2)"></i><div class="avatar avatar-blue">MM</div></div>
+      </div>
+      <div class="body-flex">
+        <nav class="snav">
+          <div class="sni" onclick="sw('dash')"><i class="ti ti-home"></i>Home</div>
+          <div class="sni" onclick="sw('book')"><i class="ti ti-calendar-plus"></i>Book appointment</div>
+          <div class="sni act"><i class="ti ti-clipboard-list"></i>My appointments</div>
+          <div class="sni"><i class="ti ti-user"></i>Profile</div>
+        </nav>
+        <main class="mcontent">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <h2>My appointments</h2>
+            <button type="button" onclick="sw('book')" class="btn-secondary" style="font-size:12px;padding:5px 10px"><i class="ti ti-plus"></i>Book new</button>
+          </div>
+          <div class="card">
+            <div class="arow">
+              <div class="arow-left">
+                <h3>Sandton branch</h3>
+                <p>Mon 9 Jun 2026 · 10:30 AM</p>
+              </div>
+              <div class="arow-actions">
+                <span class="badge b-up">Upcoming</span>
+                <button type="button" onclick="openModal('modal-reschedule')" class="btn-secondary btn-sm">Reschedule</button>
+                <button type="button" onclick="openModal('modal-cancel')" class="btn-sm" style="font-size:11px;padding:3px 7px;border-radius:var(--radius);border:0.5px solid var(--danger-border);background:transparent;color:var(--danger-text);cursor:pointer">Cancel</button>
+              </div>
+            </div>
+            <div class="arow">
+              <div class="arow-left">
+                <h3>Rosebank branch</h3>
+                <p>Fri 13 Jun 2026 · 2:00 PM</p>
+              </div>
+              <div class="arow-actions">
+                <span class="badge b-up">Upcoming</span>
+                <button type="button" onclick="openModal('modal-reschedule')" class="btn-secondary btn-sm">Reschedule</button>
+              </div>
+            </div>
+            <div class="arow">
+              <div class="arow-left"><h3>Sandton branch</h3><p>Tue 27 May 2026 · 11:00 AM</p></div>
+              <span class="badge b-done">Completed</span>
+            </div>
+            <div class="arow">
+              <div class="arow-left"><h3>Cape Town branch</h3><p>Mon 12 May 2026 · 9:30 AM</p></div>
+              <span class="badge b-done">Completed</span>
+            </div>
+            <div class="arow">
+              <div class="arow-left"><h3>JHB CBD branch</h3><p>Thu 8 May 2026 · 3:30 PM</p></div>
+              <span class="badge b-cx">Cancelled</span>
+            </div>
+          </div>
+        </main>
+      </div>
+
+      <!-- Reschedule modal -->
+      <div class="overlay" id="modal-reschedule">
+        <div class="modal">
+          <div class="modal-header">
+            <h2>Reschedule appointment</h2>
+            <button type="button" class="icon-close" onclick="closeModal('modal-reschedule')"><i class="ti ti-x"></i></button>
+          </div>
+          <div class="summary-box" style="margin-bottom:14px">
+            <p style="font-size:12px;font-weight:500;margin-bottom:2px">Current booking</p>
+            <p style="font-size:12px;color:var(--text2)">Sandton branch — Mon 9 Jun 2026, 10:30 AM</p>
+          </div>
+          <h3 style="margin-bottom:10px">Choose a new date &amp; time</h3>
+          <div class="form-group">
+            <label class="form-label">New date</label>
+            <input type="date" value="2026-06-16" class="form-input">
+          </div>
+          <div style="margin-bottom:16px">
+            <label class="form-label" style="margin-bottom:6px">Available slots</label>
+            <div class="slot-grid">
+              <div class="tslot">09:00</div>
+              <div class="tslot taken">09:30</div>
+              <div class="tslot sel">10:00</div>
+              <div class="tslot">10:30</div>
+              <div class="tslot">11:00</div>
+              <div class="tslot taken">11:30</div>
+              <div class="tslot">14:00</div>
+              <div class="tslot">15:00</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button type="button" onclick="closeModal('modal-reschedule')" class="btn-primary" style="flex:1;justify-content:center"><i class="ti ti-calendar-check"></i>Confirm reschedule</button>
+            <button type="button" onclick="closeModal('modal-reschedule')" class="btn-secondary">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cancel confirmation modal -->
+      <div class="overlay" id="modal-cancel">
+        <div class="modal" style="text-align:center">
+          <div class="modal-icon modal-icon-danger">
+            <i class="ti ti-calendar-x" style="font-size:24px;color:var(--danger-text)"></i>
+          </div>
+          <h2 style="margin-bottom:6px">Cancel appointment?</h2>
+          <p style="font-size:13px;color:var(--text2);margin-bottom:14px">This action cannot be undone. You'll need to book a new appointment if you change your mind.</p>
+          <div class="summary-box">
+            <div class="kv-grid">
+              <span class="k">Branch</span><span class="v">Sandton branch</span>
+              <span class="k">Date</span><span class="v">Mon 9 Jun 2026, 10:30 AM</span>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" onclick="closeModal('modal-cancel')" class="btn-danger"><i class="ti ti-trash"></i>Yes, cancel it</button>
+            <button type="button" onclick="closeModal('modal-cancel')" class="btn-secondary">Keep appointment</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       ADMIN PANEL
+  ══════════════════════════════════════ -->
+  <div id="screen-admin" class="mscr">
+    <div class="frame">
+      <div class="topbar">
+        <div class="topbar-brand">
+          <i class="ti ti-calendar-event" style="font-size:18px;color:var(--primary)"></i>
+          Appointment system
+          <span class="admin-tag">Admin</span>
+        </div>
+        <div class="topbar-right">
+          <i class="ti ti-bell" style="font-size:16px;color:var(--text2)"></i>
+          <div class="avatar avatar-amber">MM</div>
+        </div>
+      </div>
+      <div class="body-flex">
+        <nav class="snav">
+          <div class="sni" id="adm-dash" onclick="adminView('adm-dash','adv-dash')"><i class="ti ti-chart-bar"></i>Dashboard</div>
+          <div class="sni" id="adm-appts" onclick="adminView('adm-appts','adv-appts')"><i class="ti ti-clipboard-list"></i>Appointments</div>
+          <div class="sni act" id="adm-branches" onclick="adminView('adm-branches','adv-branches')"><i class="ti ti-building-bank"></i>Branches</div>
+          <div class="sni" id="adm-users" onclick="adminView('adm-users','adv-users')"><i class="ti ti-users"></i>Users</div>
+          <div class="snav-divider"></div>
+          <div class="sni" onclick="sw('dash')" style="font-size:12px"><i class="ti ti-arrow-left"></i>Customer view</div>
+        </nav>
+
+        <!-- Admin dashboard view -->
+        <div class="adview" id="adv-dash">
+          <h2 style="margin-bottom:12px">Admin dashboard</h2>
+          <div style="display:grid;grid-template-columns:repeat(4,minmax(100px,1fr));gap:8px;margin-bottom:14px">
+            <div class="stat-card"><div class="stat-label">Today</div><div class="stat-value">18</div></div>
+            <div class="stat-card"><div class="stat-label">Upcoming</div><div class="stat-value" style="color:var(--info-text)">11</div></div>
+            <div class="stat-card"><div class="stat-label">Completed</div><div class="stat-value" style="color:var(--success-text)">6</div></div>
+            <div class="stat-card"><div class="stat-label">Cancelled</div><div class="stat-value" style="color:var(--danger-text)">1</div></div>
+          </div>
+        </div>
+
+        <!-- Admin appointments view -->
+        <div class="adview" id="adv-appts">
+          <h2 style="margin-bottom:12px">All appointments</h2>
+          <div class="card">
+            <div class="trow appts-cols thead">
+              <span>Customer</span><span>Branch</span><span>Date &amp; time</span><span>Status</span><span>Action</span>
+            </div>
+            <div class="trow appts-cols"><span style="font-size:12px">Mfundo Mgubo</span><span style="font-size:11px;color:var(--text2)">Sandton</span><span style="font-size:11px;color:var(--text2)">9 Jun · 10:30</span><span class="badge b-up" style="font-size:10px;padding:1px 6px">Upcoming</span><button class="btn-secondary" style="font-size:11px;padding:2px 7px">Edit</button></div>
+            <div class="trow appts-cols"><span style="font-size:12px">Sarah Dlamini</span><span style="font-size:11px;color:var(--text2)">Rosebank</span><span style="font-size:11px;color:var(--text2)">9 Jun · 11:00</span><span class="badge b-up" style="font-size:10px;padding:1px 6px">Upcoming</span><button class="btn-secondary" style="font-size:11px;padding:2px 7px">Edit</button></div>
+            <div class="trow appts-cols"><span style="font-size:12px">James Mokoena</span><span style="font-size:11px;color:var(--text2)">Sandton</span><span style="font-size:11px;color:var(--text2)">9 Jun · 14:00</span><span class="badge b-done" style="font-size:10px;padding:1px 6px">Completed</span><button class="btn-secondary" style="font-size:11px;padding:2px 7px">View</button></div>
+            <div class="trow appts-cols"><span style="font-size:12px">Thandi Nkosi</span><span style="font-size:11px;color:var(--text2)">Cape Town</span><span style="font-size:11px;color:var(--text2)">9 Jun · 09:00</span><span class="badge b-up" style="font-size:10px;padding:1px 6px">Upcoming</span><button class="btn-secondary" style="font-size:11px;padding:2px 7px">Edit</button></div>
+            <div class="trow appts-cols"><span style="font-size:12px">Sipho Zulu</span><span style="font-size:11px;color:var(--text2)">JHB CBD</span><span style="font-size:11px;color:var(--text2)">9 Jun · 15:30</span><span class="badge b-cx" style="font-size:10px;padding:1px 6px">Cancelled</span><button class="btn-secondary" style="font-size:11px;padding:2px 7px">View</button></div>
+          </div>
+        </div>
+
+        <!-- Branch management view -->
+        <div class="adview act" id="adv-branches">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <h2>Branch management</h2>
+            <button type="button" class="btn-primary" style="font-size:12px;padding:6px 12px"><i class="ti ti-plus"></i>Add branch</button>
+          </div>
+          <div class="card" style="margin-bottom:12px">
+            <div class="trow branch-cols thead">
+              <span>Branch name</span><span>Address</span><span>Slots/day</span><span>Status</span><span>Actions</span>
+            </div>
+            <div class="trow branch-cols">
+              <div><strong style="font-size:12px;font-weight:500">Sandton branch</strong><br><span style="font-size:11px;color:var(--text2)">Mon–Fri, 08:00–17:00</span></div>
+              <span style="font-size:11px;color:var(--text2)">5 Sandton Dr, JHB</span>
+              <span style="font-size:12px;font-weight:500">16</span>
+              <span class="badge b-done" style="font-size:10px;padding:1px 6px">Active</span>
+              <div style="display:flex;gap:4px">
+                <button class="btn-secondary" style="font-size:11px;padding:2px 7px">Edit</button>
+                <button class="btn-secondary" style="font-size:11px;padding:2px 7px">Slots</button>
+              </div>
+            </div>
+            <div class="trow branch-cols">
+              <div><strong style="font-size:12px;font-weight:500">Rosebank branch</strong><br><span style="font-size:11px;color:var(--text2)">Mon–Fri, 08:00–17:00</span></div>
+              <span style="font-size:11px;color:var(--text2)">12 Oxford Rd, JHB</span>
+              <span style="font-size:12px;font-weight:500">20</span>
+              <span class="badge b-done" style="font-size:10px;padding:1px 6px">Active</span>
+              <div style="display:flex;gap:4px">
+                <button class="btn-secondary" style="font-size:11px;padding:2px 7px">Edit</button>
+                <button class="btn-secondary" style="font-size:11px;padding:2px 7px">Slots</button>
+              </div>
+            </div>
+            <div class="trow branch-cols">
+              <div><strong style="font-size:12px;font-weight:500">Cape Town branch</strong><br><span style="font-size:11px;color:var(--text2)">Mon–Fri, 08:00–17:00</span></div>
+              <span style="font-size:11px;color:var(--text2)">88 Adderley St, CPT</span>
+              <span style="font-size:12px;font-weight:500">24</span>
+              <span class="badge b-done" style="font-size:10px;padding:1px 6px">Active</span>
+              <div style="display:flex;gap:4px">
+                <button class="btn-secondary" style="font-size:11px;padding:2px 7px">Edit</button>
+                <button class="btn-secondary" style="font-size:11px;padding:2px 7px">Slots</button>
+              </div>
+            </div>
+            <div class="trow branch-cols">
+              <div><strong style="font-size:12px;font-weight:500">JHB CBD branch</strong><br><span style="font-size:11px;color:var(--text2)">Mon–Fri, 09:00–16:00</span></div>
+              <span style="font-size:11px;color:var(--text2)">1 Commissioner St</span>
+              <span style="font-size:12px;font-weight:500">12</span>
+              <span class="badge b-done" style="font-size:10px;padding:1px 6px">Active</span>
+              <div style="display:flex;gap:4px">
+                <button class="btn-secondary" style="font-size:11px;padding:2px 7px">Edit</button>
+                <button class="btn-secondary" style="font-size:11px;padding:2px 7px">Slots</button>
+              </div>
+            </div>
+            <div class="trow branch-cols">
+              <div><strong style="font-size:12px;font-weight:500">Durban branch</strong><br><span style="font-size:11px;color:var(--text2)">Temporarily closed</span></div>
+              <span style="font-size:11px;color:var(--text2)">10 Victoria Embankment</span>
+              <span style="font-size:12px;color:var(--text3)">—</span>
+              <span class="badge b-cx" style="font-size:10px;padding:1px 6px">Inactive</span>
+              <div style="display:flex;gap:4px">
+                <button class="btn-secondary" style="font-size:11px;padding:2px 7px">Edit</button>
+                <button style="font-size:11px;padding:2px 7px;border-radius:var(--radius);border:0.5px solid var(--success-border);background:transparent;cursor:pointer;color:var(--success-text)">Activate</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Slot configuration -->
+          <div class="card">
+            <h3 style="margin-bottom:12px">Sandton branch — slot configuration</h3>
+            <div class="slot-config">
+              <div>
+                <label class="form-label">Opening time</label>
+                <input type="time" value="08:00" class="form-input">
+              </div>
+              <div>
+                <label class="form-label">Closing time</label>
+                <input type="time" value="17:00" class="form-input">
+              </div>
+              <div>
+                <label class="form-label">Slot duration (minutes)</label>
+                <select class="form-input"><option>30</option><option>45</option><option>60</option></select>
+              </div>
+              <div>
+                <label class="form-label">Max concurrent bookings</label>
+                <input type="number" value="2" min="1" max="10" class="form-input">
+              </div>
+            </div>
+            <button type="button" class="btn-primary" style="font-size:12px;padding:6px 12px"><i class="ti ti-device-floppy"></i>Save configuration</button>
+          </div>
+        </div>
+
+        <!-- Users view -->
+        <div class="adview" id="adv-users">
+          <h2 style="margin-bottom:12px">Users</h2>
+          <div class="card">
+            <div class="trow users-cols thead">
+              <span>Name</span><span>Email</span><span>Role</span><span>Bookings</span>
+            </div>
+            <div class="trow users-cols">
+              <div style="display:flex;align-items:center;gap:7px"><div class="avatar avatar-amber" style="width:26px;height:26px;font-size:10px">MM</div><span style="font-size:12px">Mfundo Mgubo</span></div>
+              <span style="font-size:11px;color:var(--text2)">mfundo@example.com</span>
+              <span class="admin-tag">Admin</span>
+              <span style="font-size:12px">15</span>
+            </div>
+            <div class="trow users-cols">
+              <div style="display:flex;align-items:center;gap:7px"><div class="avatar avatar-blue" style="width:26px;height:26px;font-size:10px">SD</div><span style="font-size:12px">Sarah Dlamini</span></div>
+              <span style="font-size:11px;color:var(--text2)">sarah.d@example.com</span>
+              <span class="badge b-up" style="font-size:10px;padding:1px 6px">Customer</span>
+              <span style="font-size:12px">4</span>
+            </div>
+            <div class="trow users-cols">
+              <div style="display:flex;align-items:center;gap:7px"><div class="avatar" style="background:var(--success-bg);color:var(--success-text);width:26px;height:26px;font-size:10px">JM</div><span style="font-size:12px">James Mokoena</span></div>
+              <span style="font-size:11px;color:var(--text2)">james.m@example.com</span>
+              <span class="badge b-up" style="font-size:10px;padding:1px 6px">Customer</span>
+              <span style="font-size:12px">7</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+function sw(id) {
+  document.querySelectorAll('.mscr').forEach(s => s.classList.remove('act'));
+  document.querySelectorAll('.stab').forEach(t => t.classList.remove('act'));
+  var s = document.getElementById('screen-'+id), t = document.getElementById('tab-'+id);
+  if (s) s.classList.add('act');
+  if (t) t.classList.add('act');
+  window.scrollTo(0, 0);
+}
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function setMode(m) {
+  var reg = m === 'reg';
+  document.getElementById('field-name').style.display = reg ? 'block' : 'none';
+  document.getElementById('submit-btn').textContent = reg ? 'Create account' : 'Sign in';
+  document.getElementById('mode-si').className = 'mode-btn' + (reg ? '' : ' act');
+  document.getElementById('mode-reg').className = 'mode-btn' + (reg ? ' act' : '');
+}
+function selBranch(el) {
+  document.querySelectorAll('.bcard').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function adminView(tabId, viewId) {
+  ['adm-dash','adm-appts','adm-branches','adm-users'].forEach(id => document.getElementById(id).classList.remove('act'));
+  ['adv-dash','adv-appts','adv-branches','adv-users'].forEach(id => document.getElementById(id).classList.remove('act'));
+  document.getElementById(tabId).classList.add('act');
+  document.getElementById(viewId).classList.add('act');
+}
+document.querySelectorAll('.tslot:not(.taken)').forEach(slot => {
+  slot.addEventListener('click', () => {
+    var parent = slot.parentElement;
+    parent.querySelectorAll('.tslot').forEach(s => s.classList.remove('sel'));
+    slot.classList.add('sel');
+  });
+});
+document.querySelectorAll('.overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+</script>
+</body>
+</html>
